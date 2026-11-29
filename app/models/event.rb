@@ -11,6 +11,6 @@ class Event < ApplicationRecord
   private
   def capacity_not_below_issued_tickets
     return if capacity.nil?
-    errors.add(:capacity, "cannot be below issued tickets") if capacity < tickets.count
+    errors.add(:capacity, "cannot be below booked seats") if capacity < tickets.sum(:seats)
   end
 end

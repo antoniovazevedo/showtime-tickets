@@ -2,7 +2,9 @@ class Ticket < ApplicationRecord
   belongs_to :event
   has_secure_token :token
 
-  attr_readonly :event_id, :token
+  enum :category, { general: "general", invite: "invite" }, default: :general, validate: true
+
+  attr_readonly :event_id, :token, :category
 
   normalizes :holder_email, with: ->(email) { email.strip.downcase }
 

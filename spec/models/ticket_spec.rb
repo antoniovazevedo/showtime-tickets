@@ -154,4 +154,28 @@ RSpec.describe Ticket, type: :model do
     expect(ticket.update(seats: 6)).to be false
     expect(ticket.errors).to be_of_kind(:base, "Event capacity reached")
   end
+
+  it "has a default category of 'general'" do
+    ticket = build(:ticket)
+    expect(ticket.category).to eq("general")
+  end
+
+  it "requires category to be one of the allowed values" do
+    ticket = build(:ticket, category: 'invalid')
+    expect(ticket).not_to be_valid
+    expect(ticket.errors).to be_of_kind(:category, :inclusion)
+
+    ticket = build(:ticket, category: 'general')
+    expect(ticket).to be_valid
+
+    ticket = build(:ticket, category: 'invite')
+    expect(ticket).to be_valid
+  end
+
+  it "does not allow change of category" do
+    ticket = create(:ticket, category: "general")
+    expect {
+        ticket.category = "invite"
+      }.to raise_error(ActiveRecord::ReadonlyAttributeError)
+  end
 end

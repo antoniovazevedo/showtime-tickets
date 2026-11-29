@@ -6,6 +6,8 @@ FactoryBot.define do
     sequence(:holder_email) { |n| "guest#{n}@example.com" }
     seats { 1 }
 
+    sequence(:reference_number) { |n| 1000 + n }
+
     checked_in_at { nil }
 
     trait :checked_in do

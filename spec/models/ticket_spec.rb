@@ -154,4 +154,93 @@ RSpec.describe Ticket, type: :model do
     expect(ticket.update(seats: 6)).to be false
     expect(ticket.errors).to be_of_kind(:base, "Event capacity reached")
   end
+
+  it "has a default category of 'general'" do
+    ticket = build(:ticket)
+    expect(ticket.category).to eq("general")
+  end
+
+  it "requires category to be one of the allowed values" do
+    ticket = build(:ticket, category: 'invalid')
+    expect(ticket).not_to be_valid
+    expect(ticket.errors).to be_of_kind(:category, :inclusion)
+
+    ticket = build(:ticket, category: 'general')
+    expect(ticket).to be_valid
+
+    ticket = build(:ticket, category: 'invite')
+    expect(ticket).to be_valid
+  end
+
+  it "does not allow change of category" do
+    ticket = create(:ticket, category: "general")
+    expect {
+        ticket.category = "invite"
+      }.to raise_error(ActiveRecord::ReadonlyAttributeError)
+  end
+
+  it "gets a reference number" do
+    event = create(:event)
+    ticket = create(:ticket, event:)
+
+    expect(ticket.reference_number).to be_between(1000, 9999)
+  end
+
+  it "can reuse reference numbers across events" do
+    event1 = create(:event)
+    ticket1 = create(:ticket, event: event1)
+
+    event2 = create(:event)
+    ticket2 = build(:ticket, event: event2, reference_number: ticket1.reference_number)
+
+    expect(ticket2.save).to be(true)
+  end
+
+  it "retries when reference number is taken" do
+    event = create(:event)
+    create(:ticket, event:, reference_number: 1234)
+    ticket = build(:ticket, event:)
+
+    allow(ticket).to receive(:rand).and_return(1234, 5678)
+
+    ticket.save!
+    expect(ticket.reference_number).to eq(5678)
+  end
+
+  it "does not allow change of reference number" do
+    ticket = create(:ticket, reference_number: 1234)
+    expect {
+      ticket.reference_number = 9999
+    }.to raise_error(ActiveRecord::ReadonlyAttributeError)
+  end
+
+  it "does not allow a duplicate reference number in the same event" do
+    event = create(:event)
+    create(:ticket, event:, reference_number: 1234)
+
+    ticket = build(:ticket, event:, reference_number: 1234)
+    expect(ticket).not_to be_valid
+    expect(ticket.errors).to be_of_kind(:reference_number, :taken)
+  end
+
+  it "requires a reference number in a valid range" do
+    ticket = build(:ticket, reference_number: 999)
+    expect(ticket).not_to be_valid
+    expect(ticket.errors).to be_of_kind(:reference_number, :in)
+
+    ticket = build(:ticket, reference_number: 10000)
+    expect(ticket).not_to be_valid
+    expect(ticket.errors).to be_of_kind(:reference_number, :in)
+
+    ticket = build(:ticket, reference_number: 1234)
+    expect(ticket).to be_valid
+  end
+
+  it "returns a formatted reference" do
+    ticket = build(:ticket, category: :general, reference_number: 1234)
+    expect(ticket.reference).to eq("G-1234")
+
+    ticket = build(:ticket, category: :invite, reference_number: 5678)
+    expect(ticket.reference).to eq("I-5678")
+  end
 end

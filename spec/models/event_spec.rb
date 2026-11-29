@@ -74,14 +74,14 @@ RSpec.describe Event, type: :model do
     create(:ticket, event:)
     create(:ticket, event:)
     event.update_column(:capacity, 1)
-    expect(event.update(name: "new name"))
+    expect(event.update(name: "new name")).to be(true)
   end
 
   it "allows raising of capacity" do
     event = create(:event, capacity: 1)
     create(:ticket, event:)
 
-    expect(event.update(capacity: 2))
+    expect(event.update(capacity: 2)).to be(true)
   end
 
   it "requires capacity to be an integer greater than zero" do

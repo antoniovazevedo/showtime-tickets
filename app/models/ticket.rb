@@ -19,7 +19,7 @@ class Ticket < ApplicationRecord
   end
 
   def respects_event_capacity
-    return unless event
+    return unless event && seats
     taken = event.tickets.where.not(id: id).sum(:seats)
     errors.add(:base, "Event capacity reached") if taken + seats > event.capacity
   end

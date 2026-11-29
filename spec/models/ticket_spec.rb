@@ -76,6 +76,10 @@ RSpec.describe Ticket, type: :model do
   end
 
   it "requires a valid seats number" do
+    ticket = build(:ticket, seats: nil)
+    expect(ticket).not_to be_valid
+    expect(ticket.errors).to be_of_kind(:seats, :not_a_number)
+
     ticket = build(:ticket, seats: 0)
     expect(ticket).not_to be_valid
     expect(ticket.errors).to be_of_kind(:seats, :greater_than)
@@ -132,7 +136,7 @@ RSpec.describe Ticket, type: :model do
 
   it "respects capacity with multiple seat tickets" do
     event = create(:event, capacity: 5)
-    ticket = create(:ticket, event:, seats: 3)
+    create(:ticket, event:, seats: 3)
 
     ticket = build(:ticket, event:, seats: 3)
     expect(ticket).not_to be_valid
@@ -140,5 +144,14 @@ RSpec.describe Ticket, type: :model do
 
     ticket = build(:ticket, event:, seats: 2)
     expect(ticket).to be_valid
+  end
+
+  it "respects capacity when updating seats" do
+    event = create(:event, capacity: 5)
+    ticket = create(:ticket, event:, seats: 3)
+
+    expect(ticket.update(seats: 5)).to be true
+    expect(ticket.update(seats: 6)).to be false
+    expect(ticket.errors).to be_of_kind(:base, "Event capacity reached")
   end
 end

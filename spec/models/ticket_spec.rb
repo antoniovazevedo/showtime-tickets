@@ -75,6 +75,19 @@ RSpec.describe Ticket, type: :model do
     expect(ticket).to be_valid
   end
 
+  it "requires a valid seats number" do
+    ticket = build(:ticket, seats: 0)
+    expect(ticket).not_to be_valid
+    expect(ticket.errors).to be_of_kind(:seats, :greater_than)
+
+    ticket = build(:ticket, seats: 0.5)
+    expect(ticket).not_to be_valid
+    expect(ticket.errors).to be_of_kind(:seats, :not_an_integer)
+
+    ticket = build(:ticket, seats: 1)
+    expect(ticket).to be_valid
+  end
+
   it "is invalid when the event is full" do
     event = create(:event, capacity: 1)
     create(:ticket, event:)
@@ -115,5 +128,17 @@ RSpec.describe Ticket, type: :model do
 
     ticket.reload
     expect(ticket.checked_in_at).to be_within(1.second).of(Time.current)
+  end
+
+  it "respects capacity with multiple seat tickets" do
+    event = create(:event, capacity: 5)
+    ticket = create(:ticket, event:, seats: 3)
+
+    ticket = build(:ticket, event:, seats: 3)
+    expect(ticket).not_to be_valid
+    expect(ticket.errors).to be_of_kind(:base, "Event capacity reached")
+
+    ticket = build(:ticket, event:, seats: 2)
+    expect(ticket).to be_valid
   end
 end

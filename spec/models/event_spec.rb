@@ -57,17 +57,16 @@ RSpec.describe Event, type: :model do
     expect(event.errors).to be_of_kind(:capacity, :not_a_number)
   end
 
-  it "requires capacity to not be below issued tickets" do
+  it "requires capacity to not be below booked seats" do
     event = create(:event, capacity: 3)
-    create(:ticket, event:)
-    create(:ticket, event:)
+    create(:ticket, event:, seats: 3)
 
     event.capacity = 2
-    expect(event).to be_valid
-
-    event.capacity = 1
     expect(event).not_to be_valid
-    expect(event.errors).to be_of_kind(:capacity, "cannot be below issued tickets")
+    expect(event.errors).to be_of_kind(:capacity, "cannot be below booked seats")
+
+    event.capacity = 3
+    expect(event).to be_valid
   end
 
   it "validates capacity only when changed" do

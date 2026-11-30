@@ -243,4 +243,50 @@ RSpec.describe Ticket, type: :model do
     ticket = build(:ticket, category: :invite, reference_number: 5678)
     expect(ticket.reference).to eq("I-5678")
   end
+
+  it "requires price_cents to be a non-negative integer" do
+    ticket = build(:ticket, price_cents: "a")
+    expect(ticket).not_to be_valid
+    expect(ticket.errors).to be_of_kind(:price_cents, :not_a_number)
+
+    ticket = build(:ticket, price_cents: -1)
+    expect(ticket).not_to be_valid
+    expect(ticket.errors).to be_of_kind(:price_cents, :greater_than_or_equal_to)
+
+    ticket = build(:ticket, price_cents: 0.5)
+    expect(ticket).not_to be_valid
+    expect(ticket.errors).to be_of_kind(:price_cents, :not_an_integer)
+
+    ticket = build(:ticket, price_cents: 1)
+    expect(ticket).to be_valid
+  end
+
+  it "uses event price and seats to set ticket price" do
+    event = create(:event, price_cents: 100)
+
+    ticket = create(:ticket, event:, seats: 1)
+    expect(ticket.price_cents).to eq(100)
+
+    ticket = create(:ticket, event:, seats: 2)
+    expect(ticket.price_cents).to eq(200)
+  end
+
+  it "keeps explicit price" do
+    event = create(:event, price_cents: 100)
+    ticket = create(:ticket, event:, price_cents: 200)
+    expect(ticket.price_cents).to eq(200)
+
+    ticket = create(:ticket, event:, price_cents: 0)
+    expect(ticket.price_cents).to eq(0)
+  end
+
+  it "keeps price when event price changes" do
+    event = create(:event, price_cents: 100)
+    ticket = create(:ticket, event:, seats: 1)
+    expect(ticket.price_cents).to eq(100)
+
+    event.update!(price_cents: 200)
+
+    expect(ticket.reload.price_cents).to eq(100)
+  end
 end

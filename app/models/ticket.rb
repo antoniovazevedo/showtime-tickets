@@ -16,8 +16,10 @@ class Ticket < ApplicationRecord
   validate :email_or_phone_number_required
   validate :respects_event_capacity
   validate :no_tickets_once_event_starts, on: :create
+  validates :price_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
   before_validation :assign_reference_number, on: :create
+  before_validation :assign_price, on: :create
 
   def reference
     "#{CATEGORY_PREFIXES.fetch(category)}-#{reference_number}"
@@ -46,5 +48,11 @@ class Ticket < ApplicationRecord
       self.reference_number = rand(1000..9999)
       break unless event.tickets.exists?(reference_number: reference_number)
     end
+  end
+
+  def assign_price
+    return if price_cents_came_from_user? || event.nil? || seats.nil?
+
+    self.price_cents = event.price_cents * seats
   end
 end

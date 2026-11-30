@@ -8,6 +8,8 @@ class Event < ApplicationRecord
 
   validate :capacity_not_below_issued_tickets, if: :capacity_changed?
 
+  validates :price_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+
   private
   def capacity_not_below_issued_tickets
     return if capacity.nil?

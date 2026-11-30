@@ -317,4 +317,13 @@ RSpec.describe Ticket, type: :model do
     ticket.paid_at = Time.current
     expect(ticket.paid?).to be(true)
   end
+
+  it "requires notes to be at most 1000 characters" do
+    ticket = build(:ticket, notes: "a" * 1000)
+    expect(ticket).to be_valid
+
+    ticket = build(:ticket, notes: "a" * 1001)
+    expect(ticket).not_to be_valid
+    expect(ticket.errors).to be_of_kind(:notes, :too_long)
+  end
 end

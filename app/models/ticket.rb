@@ -13,10 +13,12 @@ class Ticket < ApplicationRecord
   validates :holder_email, format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }, length: { maximum: 254 }
   validates :seats, numericality: { only_integer: true, greater_than: 0 }
   validates :reference_number, uniqueness: { scope: :event_id }, numericality: { only_integer: true, in: 1000..9999 }
+  validates :price_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  validates :notes, length: { maximum: 1000 }
+
   validate :email_or_phone_number_required
   validate :respects_event_capacity
   validate :no_tickets_once_event_starts, on: :create
-  validates :price_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
   before_validation :assign_reference_number, on: :create
   before_validation :assign_price, on: :create

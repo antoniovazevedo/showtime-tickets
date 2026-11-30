@@ -1,0 +1,51 @@
+<%= form_with model: [ :admin, event ] do |form| %>
+  <% if event.errors.any? %>
+    <div id="error_explanation" class="errors">
+      <h2 class="font-semibold mb-2"><%= pluralize(event.errors.count, "error") %> prevented this event from being saved:</h2>
+      <ul class="list-disc pl-5">
+        <% event.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :name, class: "label" %>
+    <%= form.text_field :name, required: true, class: "input" %>
+  </div>
+
+  <div class="field">
+    <%= form.label :location, class: "label" %>
+    <%= form.text_field :location, required: true, class: "input" %>
+  </div>
+
+  <div class="field">
+    <%= form.label :description, class: "label" %>
+    <%= form.text_area :description, rows: 4, class: "input" %>
+  </div>
+
+  <div class="field">
+    <%= form.label :starts_at, class: "label" %>
+    <%= form.datetime_field :starts_at, required: true, class: "input" %>
+  </div>
+
+  <div class="field">
+    <%= form.label :ends_at, class: "label" %>
+    <%= form.datetime_field :ends_at, required: true, class: "input" %>
+  </div>
+
+  <div class="field">
+    <%= form.label :capacity, class: "label" %>
+    <%= form.number_field :capacity, min: 1, step: 1, required: true, class: "input" %>
+  </div>
+
+  <div class="field">
+    <%= form.label :price, "Price per seat (€)", class: "label" %>
+    <%= form.number_field :price, min: 0, step: 0.01, class: "input" %>
+  </div>
+
+  <div class="field">
+    <%= form.submit class: "btn" %>
+  </div>
+<% end %>

@@ -9,6 +9,12 @@ class Event < ApplicationRecord
 
   validate :capacity_not_below_issued_tickets, if: :capacity_changed?
 
+  def price = price_cents / 100.0
+  def price=(euros)
+    return if euros.blank?
+    self.price_cents = (BigDecimal(euros.to_s, exception: false)&.*(100))&.to_i
+  end
+
   private
   def capacity_not_below_issued_tickets
     return if capacity.nil?

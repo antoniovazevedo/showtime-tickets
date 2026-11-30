@@ -137,4 +137,13 @@ RSpec.describe Event, type: :model do
     event = build(:event, price_cents: 1)
     expect(event).to be_valid
   end
+
+  it "converts price to price_cents" do
+    event = build(:event, price: "12.50")
+    expect(event.price_cents).to eq(1250)
+
+    event = build(:event, price: "abc")
+    expect(event).not_to be_valid
+    expect(event.price_cents).to eq(nil)
+  end
 end

@@ -1,0 +1,7 @@
+<div class="max-w-xl">
+  <h1 class="h1">Edit <%= @event.name %></h1>
+
+  <%= render "form", event: @event %>
+
+  <%= link_to "Back to event", admin_event_path(@event), class: "link" %>
+</div>

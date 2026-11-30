@@ -5,6 +5,7 @@ class Event < ApplicationRecord
   validates :name, :location, length: { maximum: 200 }
   validates :ends_at, comparison: { greater_than: :starts_at }, if: :starts_at?
   validates :capacity, numericality: { only_integer: true, greater_than: 0 }
+  validates :price_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
   validate :capacity_not_below_issued_tickets, if: :capacity_changed?
 

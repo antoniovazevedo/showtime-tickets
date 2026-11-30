@@ -115,4 +115,26 @@ RSpec.describe Event, type: :model do
       event.destroy
     }.to change(Event, :count).by(-1)
   end
+
+  it "has a default price of 0" do
+    event = create(:event)
+    expect(event.price_cents).to eq(0)
+  end
+
+  it "requires price_cents to be a non-negative integer" do
+    event = build(:event, price_cents: "a")
+    expect(event).not_to be_valid
+    expect(event.errors).to be_of_kind(:price_cents, :not_a_number)
+
+    event = build(:event, price_cents: -1)
+    expect(event).not_to be_valid
+    expect(event.errors).to be_of_kind(:price_cents, :greater_than_or_equal_to)
+
+    event = build(:event, price_cents: 0.5)
+    expect(event).not_to be_valid
+    expect(event.errors).to be_of_kind(:price_cents, :not_an_integer)
+
+    event = build(:event, price_cents: 1)
+    expect(event).to be_valid
+  end
 end

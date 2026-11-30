@@ -1,0 +1,28 @@
+<div class="max-w-xl">
+  <h1 class="h1"><%= @event.name %></h1>
+
+  <dl class="mb-6 grid grid-cols-[10rem_1fr] gap-y-2">
+    <dt class="font-medium text-gray-600">Location</dt>
+    <dd><%= @event.location %></dd>
+
+    <dt class="font-medium text-gray-600">Starts</dt>
+    <dd><%= l @event.starts_at, format: :long %></dd>
+
+    <dt class="font-medium text-gray-600">Ends</dt>
+    <dd><%= l @event.ends_at, format: :long %></dd>
+
+    <dt class="font-medium text-gray-600">Capacity</dt>
+    <dd><%= @event.capacity %> seats (<%= @event.tickets.sum(:seats) %> booked)</dd>
+
+    <dt class="font-medium text-gray-600">Price per seat</dt>
+    <dd><%= number_to_currency(@event.price, unit: "€", format: "%n %u", separator: ",", delimiter: ".") %></dd>
+
+    <% if @event.description.present? %>
+      <dt class="font-medium text-gray-600">Description</dt>
+      <dd><%= simple_format @event.description %></dd>
+    <% end %>
+  </dl>
+
+  <%= link_to "Edit", edit_admin_event_path(@event), class: "btn" %>
+  <%= link_to "Back to events", admin_events_path, class: "btn-secondary" %>
+</div>

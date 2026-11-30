@@ -301,4 +301,20 @@ RSpec.describe Ticket, type: :model do
 
     expect(ticket.reload.price_cents).to eq(100)
   end
+
+  it "scopes paid and unpaid tickets" do
+    unpaid = create(:ticket, paid_at: nil)
+    paid = create(:ticket, paid_at: 1.day.ago)
+
+    expect(Ticket.paid).to contain_exactly(paid)
+    expect(Ticket.unpaid).to contain_exactly(unpaid)
+  end
+
+  it "is paid only when paid_at is set" do
+    ticket = build(:ticket, paid_at: nil)
+    expect(ticket.paid?).to be(false)
+
+    ticket.paid_at = Time.current
+    expect(ticket.paid?).to be(true)
+  end
 end

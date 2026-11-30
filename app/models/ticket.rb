@@ -21,8 +21,15 @@ class Ticket < ApplicationRecord
   before_validation :assign_reference_number, on: :create
   before_validation :assign_price, on: :create
 
+  scope :paid, -> { where.not(paid_at: nil) }
+  scope :unpaid, -> { where(paid_at: nil) }
+
   def reference
     "#{CATEGORY_PREFIXES.fetch(category)}-#{reference_number}"
+  end
+
+  def paid?
+    paid_at.present?
   end
 
   private

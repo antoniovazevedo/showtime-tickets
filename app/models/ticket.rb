@@ -53,6 +53,7 @@ class Ticket < ApplicationRecord
   def assign_price
     return if price_cents_came_from_user? || event.nil? || seats.nil?
 
+    return self.price_cents = 0 if invite?
     self.price_cents = event.price_cents * seats
   end
 end

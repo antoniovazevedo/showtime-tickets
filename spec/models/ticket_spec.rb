@@ -168,7 +168,7 @@ RSpec.describe Ticket, type: :model do
     ticket = build(:ticket, category: 'general')
     expect(ticket).to be_valid
 
-    ticket = build(:ticket, category: 'invite')
+    ticket = build(:ticket, category: :invite)
     expect(ticket).to be_valid
   end
 
@@ -278,6 +278,18 @@ RSpec.describe Ticket, type: :model do
 
     ticket = create(:ticket, event:, price_cents: 0)
     expect(ticket.price_cents).to eq(0)
+  end
+
+  it "has no price for an invite" do
+    event = create(:event, price_cents: 100)
+    ticket = create(:ticket, event:, category: :invite)
+    expect(ticket.price_cents).to eq(0)
+  end
+
+  it "keeps explicit price for an invite" do
+    event = create(:event, price_cents: 100)
+    ticket = create(:ticket, event:, category: :invite, price_cents: 200)
+    expect(ticket.price_cents).to eq(200)
   end
 
   it "keeps price when event price changes" do
